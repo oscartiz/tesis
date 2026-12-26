@@ -1,36 +1,18 @@
-# tesis — Clasificación quark/gluón en jets con redes neuronales
+[![Quark o gluón · Clasificación de jets con datos abiertos de CMS](cover.png)](https://oscartiz.github.io/#tesis)
 
-Tesis de licenciatura en física de altas energías: distinguir **jets iniciados por quarks** de **jets iniciados por gluones** en colisiones pp a √s = 13 TeV, usando una red neuronal profunda entrenada sobre datos abiertos del experimento CMS (CERN Open Data).
+**[Leer la tesis](Tesis_Altas_Energias_Tiznado_Moya.pdf)** · [Red neuronal](DNN_TIZNADOMOYA.ipynb) · [Histogramas](plots_divididos.ipynb) · [Guía completa](GUIDE.md)
 
-📄 **Documento completo:** [`Tesis_Altas_Energias_Tiznado_Moya.pdf`](./Tesis_Altas_Energias_Tiznado_Moya.pdf)
+## ¿Qué tan bien distingue la red un jet de quark?
 
-## Notebooks
+Entrené una red en Keras con colisiones simuladas de protones a **13 TeV**. La red usa propiedades del jet, como su masa y la distribución de energía, para identificar la partícula que lo originó.
 
-| Archivo | Contenido |
-|---|---|
-| [`root.ipynb`](./root.ipynb) | Lectura de archivos `.root` (formato CERN) con `PyROOT`. Recorre el árbol `AK4jets/jetTree`, levanta todas las ramas y dibuja histogramas comparativos quark vs. gluón sobre un mismo canvas (11 × 7). |
-| [`plots_divididos.ipynb`](./plots_divididos.ipynb) | Versión modular del análisis exploratorio: usa `TChain` para concatenar varias muestras y genera los histogramas por variable en archivos separados. |
-| [`DNN_TIZNADOMOYA.ipynb`](./DNN_TIZNADOMOYA.ipynb) | Pipeline completo de la red: carga de los `.h5` (preprocesados a partir de los `.root`), construcción del modelo en Keras (`Sequential` + `Dense` + `Dropout`, optimizador `Nadam`), búsqueda de hiperparámetros con `keras_tuner` (`RandomSearch` y `GridSearch`), entrenamiento con `EarlyStopping`, y evaluación con curva ROC, AUC y matriz de confusión. |
+El [cuaderno de entrenamiento](DNN_TIZNADOMOYA.ipynb) incluye los resultados de la búsqueda en cuadrícula.
 
-## Datos
+| Origen real | Predicción de gluón | Predicción de quark |
+| --- | ---: | ---: |
+| Gluón | **9 311** | 1 116 |
+| Quark ligero | 2 122 | **4 196** |
 
-- **Origen:** CMS Open Data, muestra `JetNtuple_RunIISummer16_13TeV_MC_*.root`.
-- **Etiqueta de verdad:** la rama `isPartonUDS` del árbol distingue jets de quarks ligeros (u/d/s) de jets de gluones.
-- **Features:** las variables cinemáticas y de subestructura del jet expuestas por `AK4jets/jetTree` (energía, multiplicidad de constituyentes, fracciones de pT, etc.).
+La red identificó correctamente **4 196 de 6 318** jets de quarks ligeros (66,4 %). Para comparar los modelos con distintos umbrales, consulta la gráfica «Comparación curvas ROC» del mismo cuaderno.
 
-## Stack
-
-- **Análisis de datos CERN:** `ROOT` / `PyROOT`, `h5py`
-- **ML:** `tensorflow.keras`, `keras_tuner`, `scikit-learn`
-- **Manipulación / visualización:** `pandas`, `numpy`, `matplotlib`
-
-## Reproducir
-
-Los notebooks asumen rutas locales a los archivos `.root` y `.h5` (descargables desde [CERN Open Data Portal](http://opendata.cern.ch/)). Edita las constantes `filepath` al inicio de cada notebook antes de ejecutarlo.
-
-```bash
-# Dependencias Python
-pip install tensorflow keras-tuner h5py pandas scikit-learn matplotlib
-
-# PyROOT se instala junto con ROOT (https://root.cern/install/)
-```
+Puedes ver los resultados guardados sin instalar nada. Para repetir el análisis, [configura ROOT y las rutas de los datos](GUIDE.md#reproducir).
